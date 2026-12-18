@@ -1,0 +1,13 @@
+key,value,source
+price_usd,82,"Cisco intraday high 27 Mar 2000, the day it became the world's most valuable company: https://heritage.cisco.com/2000_marketcap/"
+market_cap_bn,569,"Cisco heritage ~569bn at the 27 Mar 2000 intraday peak (close was ~$80.06, ~$555bn) (wccftech cites 579.2bn for 25 Mar; 10-Q 7.02bn shares x $82 = 576bn). Used 569 (unverified: peak value differs by source)"
+net_cash_bn,15.1,"Cash 3.542 + ST inv 1.111 + LT inv 10.419 = 15.07bn, no debt (Cisco 10-Q, quarter ended 29 Apr 2000): https://www.sec.gov/Archives/edgar/data/858877/000089161800003345/0000891618-00-003345-0001.txt"
+ocf_fy2000_bn,6.141,"Net cash from operations FY2000 (year ended 29 Jul 2000), Cisco 10-K https://www.sec.gov/Archives/edgar/data/0000858877/000109581100003692/f65797e10-k.txt (not independently verified: full filing not opened)"
+capex_fy2000_bn,1.086,"Acquisition of property and equipment FY2000, same 10-K (not independently verified, as above). Cross-check: 10-Q nine months OCF 4.520 less capex 0.666 = 3.854bn, annualised ~5.1bn, consistent"
+rev_fy2000_bn,18.93,"Net sales FY2000: https://newsroom.cisco.com/c/r/newsroom/en/us/a/y2000/m08/cisco-systems-reports-fourth-quarter-earnings.html"
+ocf_fy2010_bn,10.2,"Cash flows from operations FY2010 (year ended 31 Jul 2010): https://newsroom.cisco.com/c/r/newsroom/en/us/a/y2010/m08/cisco-reports-fourth-quarter-and-fiscal-year-2010-earnings.html"
+capex_fy2010_bn,1.0,"Capex FY2010 ~1.0bn as stated in the release (rounded) (unverified: exact figure from 10-K cash flow statement]"
+rev_fy2010_bn,40.04,"Net sales FY2010: Cisco FY2010 10-K selected data https://www.sec.gov/Archives/edgar/data/858877/000119312510213400/dex131.htm"
+risk_free_2000,0.062,"US 10Y Treasury around Mar 2000 ~6.2% (unverified: not fetched; WACC hits the 11% cap for any rf above ~4.9%, so the result does not depend on it]"
+beta_2000,1.5,"Assumed raw beta for Cisco in 2000 (unverified); any raw beta above ~1.2 lands on the 11% cap"
+buyback_price_fy2010,24.02,"Average price of shares repurchased in FY2010 (vs $82 peak): same FY2010 release"

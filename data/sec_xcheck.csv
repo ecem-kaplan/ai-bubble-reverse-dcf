@@ -1,0 +1,8 @@
+ticker,period_end,sec_ocf,sec_capex,sec_fcf,agg_fcf,fcf_mismatch,sec_cash_plus_sti,sec_debt,sec_shares_bn,agg_shares_bn,stooq_close,stooq_date,agg_price
+NVDA,2026-10-25,158.863,10.14,148.723,148.72,False,29.089,32.371,24.0,24.06,,stooq blocked (JS challenge / key required); keep aggregator price,137.77
+MSFT,2026-09-30,195.878,135.921,59.956999999999994,59.96,False,64.509,35.481,7.426194552,7.43,,stooq blocked (JS challenge / key required); keep aggregator price,439.2
+AAPL,2026-09-26,145.097,9.041,136.056,136.06,False,36.305,78.114,14.532182,14.53,,stooq blocked (JS challenge / key required); keep aggregator price,328.73
+GOOGL,2026-09-30,179.55099999999996,159.804,19.746999999999957,19.75,False,265.098,49.085,,12.29,,stooq blocked (JS challenge / key required); keep aggregator price,279.92
+AMZN,2026-09-30,168.3,7.417,,-42.4,False,21.531,180.887,10.813138306,10.81,,stooq blocked (JS challenge / key required); keep aggregator price,259.43
+META,2026-09-30,133.087,104.43800000000002,28.648999999999972,28.65,False,11.222,83.664,,2.56,,stooq blocked (JS challenge / key required); keep aggregator price,703.8
+TSLA,2026-09-30,18.71,15.406999999999996,3.3030000000000044,3.3,False,0.2436,7.956,3.952757946,3.95,,stooq blocked (JS challenge / key required); keep aggregator price,376.03

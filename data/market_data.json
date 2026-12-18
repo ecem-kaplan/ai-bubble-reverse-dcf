@@ -1,0 +1,33 @@
+{
+ "fetched": "2026-12-18",
+ "prices": {
+  "NVDA": {
+   "price": null,
+   "price_date": "stooq blocked (JS challenge / key required); keep aggregator price"
+  },
+  "MSFT": {
+   "price": null,
+   "price_date": "stooq blocked (JS challenge / key required); keep aggregator price"
+  },
+  "AAPL": {
+   "price": null,
+   "price_date": "stooq blocked (JS challenge / key required); keep aggregator price"
+  },
+  "GOOGL": {
+   "price": null,
+   "price_date": "stooq blocked (JS challenge / key required); keep aggregator price"
+  },
+  "AMZN": {
+   "price": null,
+   "price_date": "stooq blocked (JS challenge / key required); keep aggregator price"
+  },
+  "META": {
+   "price": null,
+   "price_date": "stooq blocked (JS challenge / key required); keep aggregator price"
+  },
+  "TSLA": {
+   "price": null,
+   "price_date": "stooq blocked (JS challenge / key required); keep aggregator price"
+  }
+ }
+}

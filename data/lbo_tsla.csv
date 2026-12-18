@@ -1,0 +1,8 @@
+key,value,source
+ebitda_ttm_bn,9.14,"SEC XBRL TTM to 30 Sep 2026: operating income 3.466 + Depreciation 5.67 (no SBC add-back, amortisation not separate) https://data.sec.gov/api/xbrl/companyfacts/CIK0001318605.json (unverified: EBITDA definition]"
+leverage_x,6.0,"Assumption: 6.0x EBITDA, top of what leveraged-loan markets normally allow (assumption)"
+interest_rate,0.08,"Assumption: blended cost of debt 8%"
+fees_pct,0.015,"Assumption: M&A + financing fees 1.5% of EV"
+hold_years,5,"Assumption"
+irr_hurdle,0.20,"Typical sponsor hurdle"
+largest_lbo_bn,55,"Largest announced LBO: Electronic Arts take-private ~55bn (announced Sep 2025) (unverified); TXU 2007 ~45bn is the older record (unverified)"
