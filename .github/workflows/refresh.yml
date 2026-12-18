@@ -1,0 +1,29 @@
+name: Refresh data and model
+on:
+  schedule:
+    - cron: "0 6 * * 1"   # every Monday 06:00 UTC
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Official data cross-check (SEC EDGAR XBRL)
+        run: python3 src/fetch_data.py --apply
+      - name: Re-run model, tests and rebuild site
+        run: |
+          python3 src/reverse_dcf.py
+          python3 -m unittest discover -s tests
+          python3 src/build_assets.py
+      - name: Commit if changed
+        run: |
+          git config user.name "refresh-bot"
+          git config user.email "refresh-bot@users.noreply.github.com"
+          git add data/inputs.csv data/results.json data/results.csv data/sec_xcheck.csv data/market_data.json index.html
+          git diff --cached --quiet || git commit -m "Weekly data refresh"
+          git push
