@@ -1,0 +1,212 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The AI Bubble Test: what is the market pricing in?</title>
+<meta name="description" content="Reverse DCF on the Magnificent 7: what FCF growth does today's price need? Cisco 2000, base rates, Monte Carlo, backtest, bubble index.">
+<style>
+:root{--bg:#070b12;--panel:#0d1420;--line:#1c2738;--tx:#d7e0ee;--mut:#7d8ba1;--amb:#ffb000;--red:#ff4d5e;--grn:#2ee6a6;--blu:#5aa9ff}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 14px 40px}
+.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;color:var(--mut);font-size:11px;letter-spacing:.1em}
+h1{font:800 clamp(26px,6vw,38px)/1.08 -apple-system,Helvetica,Arial,sans-serif;letter-spacing:-.02em;margin:18px 0 6px}h1 em{color:var(--amb);font-style:normal}
+h2{font:700 18px -apple-system,Helvetica,Arial,sans-serif;margin:0 0 8px}
+.sub{color:var(--mut);max-width:780px;margin:0 0 12px}
+.head{margin:14px 0;padding:14px 16px;border:1px solid var(--amb);background:rgba(255,176,0,.06);border-radius:6px;font-size:15px}.head b{color:var(--amb)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin:0 -14px;padding-left:14px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:#0a111b;color:var(--mut);padding:8px 12px;border-radius:6px;cursor:pointer;font:inherit;white-space:nowrap}
+.tab.on{border-color:var(--amb);color:var(--amb);background:rgba(255,176,0,.08)}
+.grid{display:grid;grid-template-columns:1fr 1.1fr;gap:14px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+.lbl{font-size:11px;letter-spacing:.12em;color:var(--mut);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:#0a111b;color:var(--tx);padding:7px 10px;border-radius:4px;cursor:pointer;font:inherit}
+.chip.on{border-color:var(--amb);color:var(--amb);background:rgba(255,176,0,.08)}
+.big{font:800 clamp(48px,14vw,68px)/1 -apple-system,Helvetica,Arial,sans-serif;color:var(--amb);letter-spacing:-.03em}
+.kp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.kp div{border:1px solid var(--line);padding:9px;border-radius:6px}
+.kp b{display:block;font-size:18px}.kp span{font-size:11px;color:var(--mut)}
+.sl{margin:12px 0}.sl .r{display:flex;justify-content:space-between}.sl output{color:var(--amb)}
+input[type=range]{width:100%;accent-color:var(--amb)}
+input[type=number],input[type=text],select{background:#0a111b;color:var(--tx);border:1px solid var(--line);border-radius:4px;padding:8px;font:inherit;width:100%}
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}.fields label{font-size:11px;color:var(--mut)}
+.bar{display:grid;grid-template-columns:84px 1fr 52px;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
+.bar .tr{height:20px;background:#0a111b;border-radius:3px;overflow:hidden}.bar .f{height:100%;border-radius:3px;transition:width .25s}.bar .v{text-align:right;color:var(--amb)}
+.bar.sel .t{color:var(--amb)}
+.badge{display:inline-block;border:1px solid var(--red);color:var(--red);background:rgba(255,77,94,.08);padding:6px 10px;border-radius:6px;margin:8px 0;font-size:13px}
+.badge.ok{border-color:var(--grn);color:var(--grn);background:rgba(46,230,166,.08)}.badge.mid{border-color:var(--amb);color:var(--amb);background:rgba(255,176,0,.08)}
+table{width:100%;border-collapse:collapse;font-size:12px}th{color:var(--mut);text-align:right;padding:6px 4px;font-weight:600}td{text-align:right;padding:6px 4px;border-top:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}.note{font-size:12px;color:var(--mut);margin-top:8px}
+button.act{background:var(--amb);color:#000;border:0;padding:10px 14px;border-radius:6px;font:700 13px inherit;cursor:pointer}
+svg{max-width:100%;height:auto;display:block}
+.foot{margin-top:20px;border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:12px}
+a{color:var(--amb)}.hide{display:none}
+</style></head><body><div class="wrap">
+<div class="top"><span>REVERSE DCF // MAGNIFICENT 7</span><span id="stamp"></span></div>
+<h1>The AI Bubble Test.<br><em>What is the market pricing in?</em></h1>
+<p class="sub">Work the DCF backwards: what free-cash-flow growth over 10 years does today's price require? Compare it with Cisco in 2000, with history's base rates, and with what actually happened.</p>
+<div class="head" id="head"></div>
+<div class="tabs" id="tabs"></div>
+
+<section id="t-dcf">
+<div class="grid">
+ <div class="panel">
+  <div class="lbl">COMPANY (OR ENTER YOUR OWN)</div><div class="chips" id="chips"></div>
+  <div id="custom" class="hide"><div class="fields">
+   <div><label>Name</label><input type="text" id="cn" value="MyCo"></div><div><label>Market cap, $bn</label><input type="number" id="cm" value="500"></div>
+   <div><label>FCF now, $bn</label><input type="number" id="cf" value="20"></div><div><label>Net cash, $bn (neg = debt)</label><input type="number" id="cc" value="0"></div>
+   <div><label>Capex / operating cash flow</label><input type="number" id="cx" value="0.3" step="0.05"></div><div></div></div></div>
+  <div class="lbl">IMPLIED FCF GROWTH, EVERY YEAR FOR 10 YEARS</div><div class="big" id="g">-</div>
+  <div class="kp"><div><b id="mult">-</b><span>FCF multiple after 10y</span></div><div><b id="f10">-</b><span>year-10 FCF required</span></div>
+  <div><b id="dbl">-</b><span>years for FCF to double</span></div><div><b id="vsA">-</b><span>year-10 FCF vs largest FCF today</span></div>
+  <div><b id="cap">-</b><span>market-implied CAP: years at <span id="gref">15%</span> growth</span></div><div><b id="yld">-</b><span>FCF yield on EV</span></div></div>
+  <div id="brb"></div>
+  <div class="sl"><div class="r"><span>WACC (selected)</span><output id="wo"></output></div><input id="w" type="range" min="6" max="14" step="0.1"></div>
+  <div class="sl"><div class="r"><span>Terminal growth (all)</span><output id="to"></output></div><input id="tg" type="range" min="1" max="4" step="0.1"></div>
+  <div class="sl"><div class="r"><span>Starting FCF, $bn (selected)</span></div><input id="f0" type="number" step="0.1"></div>
+  <div class="sl"><div class="r"><span>CAP reference growth</span><output id="cgo"></output></div><input id="cg" type="range" min="8" max="30" step="1"></div>
+  <button class="chip" id="rst">reset</button> <button class="act" id="share">Share result</button> <span class="note" id="shmsg"></span>
+  <div class="note" id="inf"></div>
+ </div>
+ <div>
+  <div class="panel"><div class="lbl">PRICED FOR PERFECTION (CLICK A BAR)</div><div id="bars"></div>
+   <div class="note">Each bar uses the company's own CAPM WACC (8-11% band) unless you move the slider. Amazon uses a normalised FY2024 FCF base (unverified) because its trailing FCF is negative.</div></div>
+  <div class="panel"><div class="lbl">BULL / BASE / BEAR (WACC -/+1pt, terminal g 3.5/3/2.5%)</div><div id="scen"></div></div>
+  <div class="panel"><div class="lbl">AI BUBBLE INDEX (0-100)</div><div id="gauge"></div><div class="note" id="gnote"></div></div>
+ </div>
+</div></section>
+
+<section id="t-cisco" class="hide"><div class="panel"><h2>Cisco, March 2000: the original "can't lose" stock</h2>
+ <p class="sub" id="ciscotxt"></p><div id="cisco-chart"></div></div>
+ <div class="panel"><h2>2000 vs 2026: which is more stretched?</h2><div class="lbl">IMPLIED 10Y FCF CAGR (CSCO ACTUAL = WHAT IT DELIVERED, FY2000-10)</div><div id="vs2000"></div>
+ <div class="note">Cisco is the only dotcom name built so far with sourced data. Intel, Oracle, Microsoft and Qualcomm at the 2000 peak are not included: market caps and FY2000 cash flows could not be sourced reliably (unverified).</div></div></section>
+
+<section id="t-base" class="hide"><div class="panel"><h2>Base rates: how often has anyone done this?</h2>
+ <p class="sub">Share of companies that sustained a given REAL sales CAGR for 10 years, top 1,000 companies by market cap, 1950-2015 (Mauboussin &amp; Callahan, The Base Rate Book, Credit Suisse, 2016, Exhibit 4). Sales growth, not FCF: margin expansion can make FCF outgrow sales, which is why the site lets you add an uplift in the Monte Carlo tab.</p>
+ <div id="brchart"></div><div id="brlist" class="note"></div></div></section>
+
+<section id="t-mc" class="hide"><div class="panel"><h2>Monte Carlo: probability of justifying the price</h2>
+ <p class="sub">Draw 10-year growth from the historical distribution for companies with sales above $25bn, value the FCF path with the same DCF, and count how often value is at or above today's EV.</p>
+ <div class="chips" id="mcchips"></div>
+ <div class="sl"><div class="r"><span>FCF uplift over sales growth (pp a year)</span><output id="uo"></output></div><input id="up" type="range" min="0" max="15" step="0.5" value="0"></div>
+ <div class="big" id="mcp">-</div><div class="note" id="mcn"></div><div id="mchist"></div></div></section>
+
+<section id="t-bt" class="hide"><div class="panel"><h2>Backtest: did the market get it right?</h2>
+ <p class="sub">Reverse DCF on December 2015 prices vs the FCF growth actually delivered over the next 10 years. Flat 9% WACC, 3% terminal growth, EV approximated by market cap. It tests how the method reads expectations; it does not claim markets are efficient or that today's prices will be right or wrong.</p>
+ <div id="btchart"></div><div class="scroll"><table id="bttab"></table></div><div class="note" id="btnote"></div></div></section>
+
+<section id="t-capex" class="hide"><div class="panel"><h2>AI capex lens: how much of the spend has to come back as revenue?</h2>
+ <p class="sub">Capex in the last 12 months, and the new annual revenue each year's capex vintage must generate to earn the company's cost of capital over a 6-year asset life, at today's operating-cash margin. Capex is all capex, so this is an upper bound on AI spend.</p>
+ <div class="scroll"><table id="cxtab"></table></div><div class="note">Alphabet: operating cash flow $179.6bn less capex $159.8bn leaves $19.8bn of FCF; Q3 2026 FCF was -$9.1bn, the second negative quarter running.</div></div></section>
+
+<section id="t-lbo" class="hide"><div class="panel"><h2>Take-private angle: could Tesla be LBO'd?</h2>
+ <div class="sl"><div class="r"><span>Leverage (x EBITDA)</span><output id="lvo"></output></div><input id="lv" type="range" min="3" max="8" step="0.5" value="6"></div>
+ <div class="sl"><div class="r"><span>Cost of debt</span><output id="cdo"></output></div><input id="cd" type="range" min="5" max="12" step="0.5" value="8"></div>
+ <div class="scroll"><table id="lbotab"></table></div><div class="note" id="lbonote"></div></div></section>
+
+<div class="foot">Built by Ecem Kaplan. Not investment advice: an educational model using public data (SEC EDGAR, company releases, stockanalysis.com, Credit Suisse Base Rate Book). Constant growth for 10 years plus Gordon terminal value; EV = market cap minus net cash. <a href="https://github.com/ecem-kaplan/ai-bubble-reverse-dcf">Code, Excel model, research note and sources on GitHub</a>.</div>
+</div>
+<script>
+const D={"a":{"risk_free":0.0485,"erp":0.045,"beta_w_raw":0.67,"wacc_floor":0.08,"wacc_cap":0.11,"terminal_g":0.03,"years":10.0,"cap_g_ref":0.15,"asset_life":6.0,"scen_wacc_shift":0.01,"scen_tg_bull":0.035,"scen_tg_bear":0.025,"inflation":0.025},"generated":"2026-12-18","base_rate_mega":[[-100.0,0.1],[-25.0,0.2],[-20.0,0.8],[-15.0,2.5],[-10.0,9.0],[-5.0,22.9],[0.0,37.1],[5.0,20.2],[10.0,5.8],[15.0,1.3],[20.0,0.2],[25.0,0.0],[30.0,0.0],[35.0,0.0],[40.0,0.0],[45.0,0.0]],"base_rate_full":[[-100.0,0.0],[-25.0,0.1],[-20.0,0.3],[-15.0,0.9],[-10.0,3.2],[-5.0,12.4],[0.0,34.2],[5.0,28.3],[10.0,11.6],[15.0,4.5],[20.0,2.0],[25.0,1.1],[30.0,0.6],[35.0,0.3],[40.0,0.2],[45.0,0.3]],"cisco":{"inputs":{"price_usd":82.0,"market_cap_bn":569.0,"net_cash_bn":15.1,"ocf_fy2000_bn":6.141,"capex_fy2000_bn":1.086,"rev_fy2000_bn":18.93,"ocf_fy2010_bn":10.2,"capex_fy2010_bn":1.0,"rev_fy2010_bn":40.04,"risk_free_2000":0.062,"beta_2000":1.5,"buyback_price_fy2010":24.02},"base_fcf":5.055,"ev":553.9,"wacc":0.11,"implied_g":0.3302885700467385,"fcf_mult":17.35635786105301,"fcf_year10":87.73638898762296,"fcf_yield":0.009126196064271529,"actual_fy2010_fcf":9.2,"actual_cagr":0.06171185513671085,"actual_mult":1.8199802176063302,"rev_cagr":0.07779048566044788,"cap15":33.921958959417665,"bubble":{"rarity":100.0,"yield_score":81.74760787145694,"capex_score":17.684416218856867,"pfcf_score":61.19650156072043,"index":72.12570513020684},"price_fell_pct":-0.7070731707317073},"backtest":[{"ticker":"NVDA","company":"Nvidia","mktcap":17.73,"base_fcf":0.98,"end_fcf":96.68,"flags":"Base capex ~0.2bn not independently verified against the FY2016 10-K; FY2026 = year to 25 Jan 2026","implied_g":0.0368794290398099,"delivered_g":0.5827453876724982,"yield_":0.05527354765933446,"gap_pp":54.586595863268826},{"ticker":"MSFT","company":"Microsoft","mktcap":443.17,"base_fcf":24.98,"end_fcf":66.99,"flags":"FY2015 not in XBRL: FY2016 (Jun 2016) used as base, a 6-month look-ahead (unverified); capex tag excludes finance leases, so FY2026 FCF is flattered vs the 59.96 TTM above","implied_g":0.03431398193739266,"delivered_g":0.10367639562532927,"yield_":0.05636663131529661,"gap_pp":6.936241368793661},{"ticker":"AAPL","company":"Apple","mktcap":586.86,"base_fcf":70.02,"end_fcf":98.77,"flags":"","implied_g":-0.06586209033072815,"delivered_g":0.03499986878479833,"yield_":0.11931295368571719,"gap_pp":10.086195911552648},{"ticker":"GOOGL","company":"Alphabet","mktcap":535.06,"base_fcf":16.62,"end_fcf":73.27,"flags":"Excludes the 2026 capex surge (TTM FCF now 19.75bn)","implied_g":0.11220311392457794,"delivered_g":0.15992395376996704,"yield_":0.031061936979030393,"gap_pp":4.772083984538911},{"ticker":"AMZN","company":"Amazon","mktcap":316.83,"base_fcf":7.45,"end_fcf":7.7,"flags":"Gross capex tag (no proceeds/incentives netting), so FY2025 FCF differs from company-defined FCF","implied_g":0.14877900159950264,"delivered_g":0.003306082722727144,"yield_":0.023514187419120664,"gap_pp":-14.547291887677549},{"ticker":"META","company":"Meta Platforms","mktcap":295.98,"base_fcf":7.8,"end_fcf":46.11,"flags":"","implied_g":0.13376965677726804,"delivered_g":0.19445571290422947,"yield_":0.02635313196837624,"gap_pp":6.0686056126961425},{"ticker":"TSLA","company":"Tesla","mktcap":31.43,"base_fcf":-1.4,"end_fcf":6.22,"flags":"Negative base FCF: reverse DCF undefined, excluded from the backtest"}],"lbo":{"inputs":{"ebitda_ttm_bn":9.14,"leverage_x":6.0,"interest_rate":0.08,"fees_pct":0.015,"hold_years":5.0,"irr_hurdle":0.2,"largest_lbo_bn":55.0},"ev":1456.3184999999999,"debt":54.84,"fees":21.844777499999996,"equity":1423.3232775,"equity_pct_ev":0.9773434022159301,"interest":4.3872,"fcf":3.3,"fcf_cover":0.7521881838074398,"ebitda_cover":2.0833333333333335,"x_largest":25.878605045454545,"scenarios":[{"fcf_growth":0.1,"exit_ev":2345.4155074350006,"irr":0.09983671199513866},{"fcf_growth":0.25,"exit_ev":4444.331359863281,"irr":0.2526280404944812},{"fcf_growth":0.5437295844692012,"exit_ev":12767.695084669262,"irr":0.5494869000021823}],"growth_for_hurdle":0.19818896043613354},"results":[{"ticker":"TSLA","company":"Tesla","mkt_cap":1485.3184999999999,"ev":1456.3184999999999,"base_fcf":3.3,"ttm_fcf":3.3,"fcf_yield":0.0022659878316453443,"wacc":0.11,"ke_raw":0.1149065,"beta_adj":1.4756999999999998,"implied_g":0.5437295844692012,"fcf_mult":76.8621045768206,"fcf_year10":253.64494510350795,"ev_check":-1.3642420526593924e-12,"years_to_double":1.596372894032519,"rank":1,"revenue":103.57,"ocf":18.71,"capex":15.41,"capex_rev":0.14878825914840205,"capex_ocf":0.823623730625334,"ocf_margin":0.18065076759679446,"fcf_conv":0.17637626937466594,"req_cash":3.642562844907097,"req_rev":20.163561402834205,"req_rev_pct":0.1946853471356011,"implied_g_real":0.5060776433845866,"base_rate_mega":0.0,"base_rate_all":0.3,"cap15":60.0,"pfcf":441.30863636363637},{"ticker":"GOOGL","company":"Alphabet","mkt_cap":3440.2168,"ev":3325.4468,"base_fcf":19.75,"ttm_fcf":19.75,"fcf_yield":0.0059390515584251714,"wacc":0.09953,"ke_raw":0.09953,"beta_adj":1.134,"implied_g":0.36500931461845665,"fcf_mult":22.4572280632901,"fcf_year10":443.53025424997946,"ev_check":9.094947017729282e-13,"years_to_double":2.2276140585267443,"rank":2,"revenue":471.1,"ocf":179.55,"capex":159.8,"capex_rev":0.33920611335173,"capex_ocf":0.8900027847396269,"ocf_margin":0.38112927191679047,"fcf_conv":0.10999721526037315,"req_cash":36.6407375180371,"req_rev":96.13729571009344,"req_rev_pct":0.20406982744660038,"implied_g_real":0.33171640450581164,"base_rate_mega":0.0,"base_rate_all":1.4,"cap15":36.23362282038566,"pfcf":168.37705316455697},{"ticker":"AMZN","company":"Amazon","mkt_cap":2804.4383000000003,"ev":2995.0583,"base_fcf":38.2,"ttm_fcf":-42.4,"fcf_yield":0.012754342711792956,"wacc":0.10736899999999999,"ke_raw":0.10736899999999999,"beta_adj":1.3082,"implied_g":0.27565883333275976,"fcf_mult":11.411570214021125,"fcf_year10":435.921982175607,"ev_check":-2.7284841053187847e-12,"years_to_double":2.847035545227048,"rank":3,"revenue":797.46,"ocf":168.3,"capex":210.7,"capex_rev":0.2642138790660346,"capex_ocf":1.251931075460487,"ocf_margin":0.21104506809118953,"fcf_conv":-0.2519310754604872,"req_cash":49.42764381605885,"req_rev":234.204211750174,"req_rev_pct":0.2936877232089058,"implied_g_real":0.244545203251473,"base_rate_mega":0.2,"base_rate_all":4.5,"cap15":25.453600453942528,"pfcf":78.40466753926701},{"ticker":"META","company":"Meta Platforms","mkt_cap":1801.7279999999998,"ev":1834.118,"base_fcf":28.65,"ttm_fcf":28.65,"fcf_yield":0.015620587115987085,"wacc":0.101339,"ke_raw":0.101339,"beta_adj":1.1742,"implied_g":0.23246745952325665,"fcf_mult":8.08638874013792,"fcf_year10":231.6750374049514,"ev_check":-9.094947017729282e-13,"years_to_double":3.316204517399816,"rank":4,"revenue":241.61,"ocf":133.09,"capex":104.44,"capex_rev":0.4322668763710111,"capex_ocf":0.7847321361484709,"ocf_margin":0.5508464053640164,"fcf_conv":0.21526786385152902,"req_cash":24.074368166924106,"req_rev":43.704321082053745,"req_rev_pct":0.18088788163591632,"implied_g_real":0.20240727758366497,"base_rate_mega":0.2,"base_rate_all":4.5,"cap15":19.287742452928462,"pfcf":64.01808027923211},{"ticker":"MSFT","company":"Microsoft","mkt_cap":3263.256,"ev":3332.676,"base_fcf":59.96,"ttm_fcf":59.96,"fcf_yield":0.017991547933252437,"wacc":0.095309,"ke_raw":0.095309,"beta_adj":1.0402,"implied_g":0.1980510636052405,"fcf_mult":6.091907361246027,"fcf_year10":365.2707653803118,"ev_check":3.637978807091713e-12,"years_to_double":3.8359825861602492,"rank":5,"revenue":346.45,"ocf":195.88,"capex":135.92,"capex_rev":0.39232212440467595,"capex_ocf":0.693894220951603,"ocf_margin":0.5653918314331072,"fcf_conv":0.306105779048397,"req_cash":30.78043923130753,"req_rev":54.44089836474624,"req_rev_pct":0.15713926501586445,"implied_g_real":0.1688303059563323,"base_rate_mega":1.5,"base_rate_all":9.0,"cap15":15.04878497557684,"pfcf":55.58165443629086},{"ticker":"AAPL","company":"Apple","mkt_cap":4776.4469,"ev":4733.9869,"base_fcf":136.06,"ttm_fcf":136.06,"fcf_yield":0.028741101924046306,"wacc":0.09561049999999999,"ke_raw":0.09561049999999999,"beta_adj":1.0469,"implied_g":0.13591315844934504,"fcf_mult":3.5764429729216163,"fcf_year10":486.61083089571514,"ev_check":3.637978807091713e-12,"years_to_double":5.439141496322697,"rank":6,"revenue":478.83,"ocf":145.1,"capex":9.04,"capex_rev":0.018879351753231834,"capex_ocf":0.062301860785665054,"ocf_margin":0.30303030303030304,"fcf_conv":0.937698139214335,"req_cash":2.049021931053142,"req_rev":6.761772372475368,"req_rev_pct":0.01412144680257162,"implied_g_real":0.10820795946277585,"base_rate_mega":7.3,"base_rate_all":20.600000000000005,"cap15":8.618686619309912,"pfcf":34.79337718653535},{"ticker":"NVDA","company":"Nvidia","mkt_cap":3314.7462,"ev":3276.7262,"base_fcf":148.72,"ttm_fcf":148.72,"fcf_yield":0.045386764386966476,"wacc":0.11,"ke_raw":0.13329799999999997,"beta_adj":1.8843999999999999,"implied_g":0.1048158168733756,"fcf_mult":2.7095603659437892,"fcf_year10":402.9658176231603,"ev_check":0.0,"years_to_double":6.953818630930364,"rank":7,"revenue":361.81,"ocf":158.86,"capex":10.14,"capex_rev":0.028025759376468312,"capex_ocf":0.06382978723404255,"ocf_margin":0.4390702302313369,"fcf_conv":0.9361702127659574,"req_cash":2.3968583547928595,"req_rev":5.45894071098832,"req_rev_pct":0.015087865761002515,"implied_g_real":0.07786908963256156,"base_rate_mega":27.5,"base_rate_all":48.9,"cap15":5.61714760935126,"pfcf":22.0328550295858}],"co":[{"t":"NVDA","n":"Nvidia","price":137.77,"sh":24.06,"nc":38.02,"f0":148.72,"w":0.11,"capex_ocf":0.06382978723404255},{"t":"MSFT","n":"Microsoft","price":439.2,"sh":7.43,"nc":-69.42,"f0":59.96,"w":0.095309,"capex_ocf":0.693894220951603},{"t":"AAPL","n":"Apple","price":328.73,"sh":14.53,"nc":42.46,"f0":136.06,"w":0.09561049999999999,"capex_ocf":0.062301860785665054},{"t":"GOOGL","n":"Alphabet","price":279.92,"sh":12.29,"nc":114.77,"f0":19.75,"w":0.09953,"capex_ocf":0.8900027847396269},{"t":"AMZN","n":"Amazon","price":259.43,"sh":10.81,"nc":-190.62,"f0":38.2,"w":0.10736899999999999,"capex_ocf":1.251931075460487},{"t":"META","n":"Meta Platforms","price":703.8,"sh":2.56,"nc":-32.39,"f0":28.65,"w":0.101339,"capex_ocf":0.7847321361484709},{"t":"TSLA","n":"Tesla","price":376.03,"sh":3.95,"nc":29.0,"f0":3.3,"w":0.11,"capex_ocf":0.823623730625334}]};
+const $=i=>document.getElementById(i),pc=(x,d=1)=>(x*100).toFixed(d)+"%",f1=x=>(+x).toFixed(1);
+const A=D.a,CO=D.co,mega=D.base_rate_mega,full=D.base_rate_full;
+let sel="TSLA",tab="dcf",mcsel="TSLA";const ov={},f0o={};let capg=A.cap_g_ref;
+$("stamp").textContent="PRICES 2026-12-17 | MODEL BUILT "+D.generated+" | FCF RE-PULLED WEEKLY FROM SEC";
+const ev=(f,g,w,t,n)=>{const q=(1+g)/(1+w);return (Math.abs(q-1)<1e-12?f*n:f*q*(1-q**n)/(1-q))+f*q**n*(1+t)/(w-t)};
+const solve=(f,E,w,t)=>{let lo=-.5,hi=1.5;for(let i=0;i<60;i++){const m=(lo+hi)/2;ev(f,m,w,t,10)>E?hi=m:lo=m}return(lo+hi)/2};
+const solveCap=(f,E,w,t,gr)=>{if(ev(f,gr,w,t,60)<E)return 60;let lo=0,hi=60;for(let i=0;i<60;i++){const m=(lo+hi)/2;ev(f,gr,w,t,m)<E?lo=m:hi=m}return(lo+hi)/2};
+const real=g=>(1+g)/(1+A.inflation)-1;
+function share(tab_,rg){const fl=Math.max(-100,Math.min(45,Math.floor(rg*100/5)*5));return tab_.filter(r=>r[0]>=fl&&r[0]>-100).reduce((s,r)=>s+r[1],0)}
+const cl=(x,a=0,b=100)=>Math.max(a,Math.min(b,x));
+function bidx(sh,yl,cxo,pf){const r=cl(100*Math.log10(30/Math.max(sh,.1))/Math.log10(300)),y=cl(100*(1-Math.max(yl,0)/.05)),c=cl(100*Math.max(cxo,0)),p=cl(100*Math.log10(Math.max(pf,10)/10)/Math.log10(50));return{r,y,c,p,i:.4*r+.2*y+.2*c+.2*p}}
+function calc(c,t){const w=ov[c.t]??c.w,f=f0o[c.t]??c.f0,E=c.mc-c.nc,g=solve(f,E,w,t),rg=real(g),sh=share(mega,rg),cap=solveCap(f,E,w,t,capg);
+ return{c,w,f,E,g,m:(1+g)**10,rg,sh,cap,yl:f/E,bi:bidx(sh,f/E,c.capex_ocf,E/f)}}
+const CUST={t:"CUSTOM",n:"Custom",mc:500,nc:0,f0:20,w:.09,capex_ocf:.3,price:1,sh:1};
+function cos(){const a=CO.map(c=>({...c,mc:c.price*c.sh}));return a}
+function readCustom(){CUST.n=$("cn").value||"Custom";CUST.mc=+$("cm").value||1;CUST.f0=+$("cf").value||.1;CUST.nc=+$("cc").value||0;CUST.capex_ocf=+$("cx").value}
+function all(t){const l=cos().map(c=>calc(c,t));return l}
+const maxF=()=>Math.max(...CO.map(c=>c.f0));
+function brbadge(r){const s=r.sh;const cls=s<2?"badge":s<10?"badge mid":"badge ok";
+ return `<div class="${cls}">Base rate: ${s<0.05?"~0%":s.toFixed(1)+"%"} of companies with &gt;$25bn sales sustained &ge;${pc(r.rg,0)} real growth for 10 years (1950-2015). Applies to sales growth; FCF can outgrow sales.</div>`}
+function bars(el,list,key,mx,fmt,hl){el.innerHTML=list.map(x=>{const v=key(x),h=cl(v/.55,0,1),col=`hsl(${Math.round(150-150*h)},85%,55%)`;
+ return `<div class="bar ${hl&&hl(x)?"sel":""}" data-t="${x.c?x.c.t:x.t}"><span class="t">${x.c?x.c.t:x.t}</span><div class="tr"><div class="f" style="width:${Math.max(2,Math.min(100,v/mx*100))}%;background:${col}"></div></div><span class="v">${fmt(v)}</span></div>`}).join("")}
+function gauge(v){const R=90,cx=110,cy=110,a=Math.PI*(1-v/100),x=cx+R*.78*Math.cos(a),y=cy-R*.78*Math.sin(a);
+ const arc=(f,t,c)=>{const a1=Math.PI*(1-f/100),a2=Math.PI*(1-t/100);return `<path d="M${cx+R*Math.cos(a1)} ${cy-R*Math.sin(a1)} A${R} ${R} 0 0 1 ${cx+R*Math.cos(a2)} ${cy-R*Math.sin(a2)}" stroke="${c}" stroke-width="16" fill="none"/>`};
+ return `<svg viewBox="0 0 220 135">${arc(0,33,"#2ee6a6")}${arc(33,66,"#ffb000")}${arc(66,100,"#ff4d5e")}<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#fff" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="5" fill="#fff"/><text x="${cx}" y="${cy+22}" text-anchor="middle" fill="#ffb000" font-size="22" font-weight="700">${v.toFixed(0)}</text></svg>`}
+function draw(){
+ const t=+$("tg").value/100;readCustom();
+ const list=all(t),isC=sel==="CUSTOM";let r=isC?calc({...CUST,price:1,sh:1},t):list.find(x=>x.c.t===sel);
+ if(isC){if(ov.CUSTOM==null)ov.CUSTOM=CUST.w;}
+ const L=list.slice().sort((a,b)=>b.g-a.g),ap=maxF();
+ $("g").textContent=pc(r.g);$("mult").textContent=r.m.toFixed(1)+"x";$("f10").textContent="$"+(r.f*r.m).toFixed(0)+"bn";
+ $("dbl").textContent=r.g>0?(Math.LN2/Math.log(1+r.g)).toFixed(1)+" yrs":"n/a";$("vsA").textContent=(r.f*r.m/ap).toFixed(1)+"x";
+ $("cap").textContent=r.cap>=59.9?">60 yrs":r.cap.toFixed(1)+" yrs";$("yld").textContent=pc(r.yl,2);$("gref").textContent=pc(capg,0);$("cgo").textContent=pc(capg,0);
+ $("wo").textContent=pc(r.w);$("to").textContent=pc(t);$("brb").innerHTML=brbadge(r);
+ $("inf").textContent=r.c.n+": EV $"+r.E.toFixed(0)+"bn, FCF yield "+pc(r.yl,2)+". At a "+pc(r.w)+" discount rate it must grow cash flow "+pc(r.g)+" a year, then "+pc(t)+" forever.";
+ const T=L[0];$("head").innerHTML="Cisco in March 2000 needed <b>"+pc(D.cisco.implied_g,0)+"</b> FCF growth a year for 10 years and delivered <b>"+pc(D.cisco.actual_cagr,0)+"</b>. <b>"+T.c.n+"</b> now needs <b>"+pc(T.g,0)+"</b> ($"+T.f.toFixed(1)+"bn to $"+(T.f*T.m).toFixed(0)+"bn).";
+ bars($("bars"),L,x=>x.g,Math.max(...L.map(x=>x.g),.01),v=>pc(v),x=>x.c.t===sel);
+ const sh=A.scen_wacc_shift,sc=(dw,tg2)=>solve(r.f,r.E,r.w+dw,tg2);
+ $("scen").innerHTML=`<table><tr><th></th><th>Bull</th><th>Base</th><th>Bear</th></tr><tr><td>WACC</td><td>${pc(r.w-sh)}</td><td>${pc(r.w)}</td><td>${pc(r.w+sh)}</td></tr><tr><td>Terminal g</td><td>${pc(A.scen_tg_bull)}</td><td>${pc(t)}</td><td>${pc(A.scen_tg_bear)}</td></tr><tr><td>Implied FCF CAGR</td><td>${pc(sc(-sh,A.scen_tg_bull))}</td><td>${pc(r.g)}</td><td>${pc(sc(sh,A.scen_tg_bear))}</td></tr></table>`;
+ $("gauge").innerHTML=gauge(r.bi.i);
+ $("gnote").textContent="Components (0-100): implied-growth rarity "+r.bi.r.toFixed(0)+" (40%), FCF yield "+r.bi.y.toFixed(0)+" (20%), capex/OCF "+r.bi.c.toFixed(0)+" (20%), EV/FCF "+r.bi.p.toFixed(0)+" (20%). Cisco March 2000 scores "+D.cisco.bubble.index.toFixed(0)+".";
+ document.querySelectorAll("#chips .chip").forEach(b=>b.classList.toggle("on",b.dataset.t===sel));
+ $("custom").classList.toggle("hide",!isC);
+ document.querySelectorAll("#bars .bar").forEach(b=>b.onclick=()=>pick(b.dataset.t));
+ window._r=r;window._L=L;
+}
+function pick(t){sel=t;if(t==="CUSTOM"){readCustom();$("w").value=(CUST.w*100).toFixed(1);ov.CUSTOM=CUST.w;$("f0").value=CUST.f0}else{const c=CO.find(c=>c.t===t);$("w").value=((ov[t]??c.w)*100).toFixed(1);$("f0").value=f0o[t]??c.f0}draw()}
+CO.concat([{t:"CUSTOM"}]).forEach(c=>{const b=document.createElement("button");b.className="chip";b.dataset.t=c.t;b.textContent=c.t==="CUSTOM"?"+ Custom":c.t;b.onclick=()=>pick(c.t);$("chips").appendChild(b)});
+$("tg").value=(A.terminal_g*100).toFixed(1);$("cg").value=capg*100;
+$("w").oninput=e=>{ov[sel]=+e.target.value/100;draw()};$("tg").oninput=()=>{draw();renderTab()};$("cg").oninput=e=>{capg=+e.target.value/100;draw()};
+$("f0").oninput=e=>{const v=+e.target.value;if(v>0){f0o[sel]=v;if(sel==="CUSTOM")$("cf").value=v;draw()}};
+["cn","cm","cf","cc","cx"].forEach(i=>$(i).oninput=()=>{if(i==="cf")$("f0").value=$("cf").value;draw()});
+$("rst").onclick=()=>{delete ov[sel];delete f0o[sel];pick(sel)};
+$("share").onclick=()=>{const r=window._r,txt=`${r.c.n}'s price needs FCF to grow ${pc(r.g,0)} a year for 10 years (WACC ${pc(r.w)}, terminal ${pc(+$("tg").value/100)}). Base rate: ${r.sh<0.05?"~0%":r.sh.toFixed(1)+"%"} of >$25bn companies ever sustained that real growth. Cisco 2000 needed ${pc(D.cisco.implied_g,0)} and delivered ${pc(D.cisco.actual_cagr,0)}. Not investment advice. https://ecem-kaplan.github.io/ai-bubble-reverse-dcf/`;
+ const done=()=>{$("shmsg").textContent="Copied.";setTimeout(()=>$("shmsg").textContent="",2500)};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>{prompt("Copy:",txt)});else{const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){prompt("Copy:",txt)}ta.remove()}};
+
+/* ---- other tabs ---- */
+const TABS=[["dcf","Reverse DCF"],["cisco","Cisco 2000"],["base","Base rates"],["mc","Monte Carlo"],["bt","Backtest"],["capex","AI capex"],["lbo","Take-private"]];
+TABS.forEach(([k,n])=>{const b=document.createElement("button");b.className="tab"+(k===tab?" on":"");b.textContent=n;b.onclick=()=>{tab=k;TABS.forEach(([kk])=>$("t-"+kk).classList.toggle("hide",kk!==k));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));renderTab()};$("tabs").appendChild(b)});
+function lineChart(W,H,series,labels){const pad=34,mx=Math.max(...series.flatMap(s=>s.v)),X=i=>pad+i*(W-pad-10)/(series[0].v.length-1),Y=v=>H-24-(v/mx)*(H-40);
+ let s=`<svg viewBox="0 0 ${W} ${H}" font-size="11" fill="#7d8ba1"><line x1="${pad}" y1="${H-24}" x2="${W-10}" y2="${H-24}" stroke="#1c2738"/>`;
+ [0,.5,1].forEach(f=>{s+=`<text x="2" y="${Y(mx*f)+4}">$${(mx*f).toFixed(0)}bn</text>`});
+ series.forEach(se=>{s+=`<polyline fill="none" stroke="${se.c}" stroke-width="3" points="${se.v.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/><text x="${W-12}" y="${Y(se.v[se.v.length-1])-6}" text-anchor="end" fill="${se.c}" font-weight="700">${se.n}</text>`});
+ labels.forEach((l,i)=>{if(i%2===0||i===labels.length-1)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="${i===labels.length-1?"end":"middle"}">${l}</text>`});return s+"</svg>"}
+function groupBars(items,W){const rowH=44,H=items.length*rowH+26;let s=`<svg viewBox="0 0 ${W} ${H}" font-size="12" fill="#d7e0ee">`;const mx=Math.max(...items.flatMap(i=>[i.a,i.b]),.05);
+ items.forEach((it,k)=>{const y=k*rowH+8;s+=`<text x="0" y="${y+14}" font-weight="700">${it.n}</text>`;
+ [[it.a,"#ff4d5e",0,it.la],[it.b,"#2ee6a6",16,it.lb]].forEach(([v,c,o,l])=>{const w=Math.max(2,Math.max(v,0)/mx*(W-150));s+=`<rect x="70" y="${y+o-2}" width="${w}" height="13" rx="2" fill="${c}"/><text x="${74+w}" y="${y+o+9}" fill="${c}">${l}</text>`})});
+ return s+`<text x="70" y="${H-4}" fill="#ff4d5e">implied by price</text><text x="190" y="${H-4}" fill="#2ee6a6">delivered / reference</text></svg>`}
+function renderTab(){const t=+$("tg").value/100;
+ if(tab==="cisco"){const c=D.cisco;$("ciscotxt").innerHTML=`On 27 March 2000 Cisco was the world's most valuable company (~$${c.inputs.market_cap_bn}bn). With FCF of $${c.base_fcf.toFixed(1)}bn (yield ${pc(c.fcf_yield,2)}), the price needed FCF to grow <b>${pc(c.implied_g)}</b> a year for 10 years, a ${c.fcf_mult.toFixed(1)}x increase to ~$${c.fcf_year10.toFixed(0)}bn. By FY2010 Cisco's FCF was ~$${c.actual_fy2010_fcf.toFixed(1)}bn: <b>${pc(c.actual_cagr)}</b> a year (${c.actual_mult.toFixed(1)}x), with sales growing ${pc(c.rev_cagr)} a year. Cisco's FY2010 buyback price was ${pc(Math.abs(c.price_fell_pct),0)} below the 2000 peak. Today's market cap (~$494bn on 17 Dec 2026, stockanalysis.com (unverified)) is still below the 2000 peak in nominal dollars.`;
+  const imp=[],act=[];for(let y=0;y<=10;y++){imp.push(c.base_fcf*(1+c.implied_g)**y);act.push(c.base_fcf*(1+c.actual_cagr)**y)}
+  $("cisco-chart").innerHTML=lineChart(640,260,[{n:"needed",c:"#ff4d5e",v:imp},{n:"delivered (CAGR path)",c:"#2ee6a6",v:act}],[...Array(11).keys()].map(y=>"FY"+(2000+y)));
+  const L=all(t).sort((a,b)=>b.g-a.g),items=[{t:"CSCO 2000",g:c.implied_g},{t:"CSCO actual",g:c.actual_cagr},...L.map(x=>({t:x.c.t,g:x.g}))];
+  bars($("vs2000"),items,x=>x.g,Math.max(...items.map(x=>x.g)),v=>pc(v,0),x=>x.t.indexOf("CSCO")===0)}
+ if(tab==="base"){const mx=Math.max(...mega.map(r=>r[1]),...full.map(r=>r[1]));let s=`<svg viewBox="0 0 640 260" font-size="11" fill="#7d8ba1">`;const bw=640/16;
+  mega.forEach((r,i)=>{const h=r[1]/mx*180,h2=full[i][1]/mx*180;s+=`<rect x="${i*bw+4}" y="${210-h}" width="${bw/2-3}" height="${h}" fill="#ffb000"/><rect x="${i*bw+bw/2+1}" y="${210-h2}" width="${bw/2-3}" height="${h2}" fill="#5aa9ff"/><text x="${i*bw+bw/2}" y="228" text-anchor="middle">${r[0]<=-100?"<-25":r[0]===45?">45":r[0]}</text>`});
+  $("brchart").innerHTML=s+`<text x="4" y="12" fill="#ffb000">sales &gt; $25bn</text><text x="110" y="12" fill="#5aa9ff">full universe</text><text x="4" y="250">lower edge of real 10y sales CAGR bin, %</text></svg>`;
+  $("brlist").innerHTML=cos().map(c=>calc(c,t)).sort((a,b)=>b.g-a.g).map(r=>`${r.c.t}: needs ${pc(r.g,0)} nominal (${pc(r.rg,0)} real) &rarr; ${r.sh<.05?"~0":r.sh.toFixed(1)}% of &gt;$25bn companies`).join("<br>")}
+ if(tab==="mc")mcDraw(t);
+ if(tab==="bt"){const b=D.backtest.filter(x=>x.implied_g!=null);$("btchart").innerHTML=groupBars(b.map(x=>({n:x.ticker,a:x.implied_g,b:x.delivered_g,la:pc(x.implied_g,1),lb:pc(x.delivered_g,1)})),640);
+  $("bttab").innerHTML="<tr><th>Co.</th><th>Mkt cap 2015</th><th>FCF base</th><th>FCF +10y</th><th>Implied</th><th>Delivered</th><th>Gap pp</th></tr>"+D.backtest.map(x=>x.implied_g==null?`<tr><td>${x.ticker}</td><td>${x.mktcap}</td><td>${x.base_fcf}</td><td>${x.end_fcf}</td><td colspan="3">n/a: negative base FCF</td></tr>`:`<tr><td>${x.ticker}</td><td>${x.mktcap.toFixed(0)}</td><td>${x.base_fcf.toFixed(2)}</td><td>${x.end_fcf.toFixed(1)}</td><td>${pc(x.implied_g)}</td><td>${pc(x.delivered_g)}</td><td>${x.gap_pp.toFixed(1)}</td></tr>`).join("");
+  const n=b.filter(x=>x.delivered_g>x.implied_g).length;$("btnote").innerHTML=`Delivered growth beat what the 2015 price implied in ${n} of ${b.length} cases. Amazon is the exception: its FY2025 FCF was crushed by capex. NVDA's base FCF uses an unverified capex figure (unverified); Microsoft's base is FY2016 (6-month look-ahead) (unverified). A price that implies low growth is not a guarantee of high returns, and a price that implies high growth is not a guarantee of failure.`}
+ if(tab==="capex"){$("cxtab").innerHTML="<tr><th>Co.</th><th>Revenue</th><th>Capex</th><th>Capex/rev</th><th>Capex/OCF</th><th>FCF/OCF</th><th>New rev needed</th><th>% of rev</th></tr>"+D.results.map(r=>{const ann=(1-(1+r.wacc)**-A.asset_life)/r.wacc,rq=r.capex/ann/r.ocf_margin;return `<tr><td>${r.ticker}</td><td>${r.revenue.toFixed(0)}</td><td>${r.capex.toFixed(0)}</td><td>${pc(r.capex_rev,0)}</td><td>${pc(r.capex_ocf,0)}</td><td>${r.ttm_fcf<0?"neg":pc(r.ttm_fcf/r.ocf,0)}</td><td>$${rq.toFixed(0)}bn</td><td>${pc(rq/r.revenue,0)}</td></tr>`}).join("")}
+ if(tab==="lbo")lboDraw();
+}
+function mcDraw(t){const c=cos().find(c=>c.t===mcsel),r=calc(c,t),up=+$("up").value/100;$("uo").textContent=(up*100).toFixed(1)+"pp";
+ let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296};
+ const bins=mega.map((r2,i)=>[r2[0]<=-100?-30:r2[0],i+1<mega.length?mega[i+1][0]:55,r2[1]]),tot=bins.reduce((s,b)=>s+b[2],0);let wins=0;const vals=[];
+ for(let k=0;k<20000;k++){let x=rnd()*tot,a=0,g=0;for(const b of bins){a+=b[2];if(x<=a){g=(b[0]+rnd()*(b[1]-b[0]))/100;break}}
+  const v=ev(r.f,(1+g)*(1+A.inflation)-1+up,r.w,t,10)/r.E;vals.push(Math.log10(Math.max(v,1e-3)));if(v>=1)wins++}
+ const nb=25,h=Array(nb).fill(0);vals.forEach(v=>h[Math.min(nb-1,Math.max(0,Math.floor((v+1.5)/2.5*nb)))]++);const mx=Math.max(...h);
+ $("mcp").textContent=(wins/200).toFixed(1)+"%";$("mcn").innerHTML=`${c.n}: share of 20,000 draws where DCF value &ge; today's EV. Histogram of value / EV (log scale); the red line is value = EV. Uses the &gt;$25bn-sales 10-year distribution (Base Rate Book), real growth + ${pc(A.inflation)} inflation + your uplift.`;
+ let s=`<svg viewBox="0 0 640 220" font-size="11" fill="#7d8ba1">`;const bw=620/nb;h.forEach((n,i)=>{const hh=n/mx*160,x=10+i*bw,mid=-1.5+(i+.5)*2.5/nb;s+=`<rect x="${x}" y="${180-hh}" width="${bw-2}" height="${hh}" fill="${mid>=0?"#2ee6a6":"#ff4d5e"}" opacity=".85"/>`});
+ const x0=10+(1.5/2.5)*620;s+=`<line x1="${x0}" y1="10" x2="${x0}" y2="182" stroke="#fff" stroke-dasharray="4"/><text x="${x0+4}" y="22" fill="#fff">value = EV</text><text x="10" y="205">0.03x</text><text x="300" y="205">0.3x</text><text x="${x0-8}" y="205">1x</text><text x="560" y="205">10x</text></svg>`;$("mchist").innerHTML=s}
+$("mcchips").innerHTML=cos().map(c=>`<button class="chip ${c.t===mcsel?"on":""}" data-t="${c.t}">${c.t}</button>`).join("");
+document.querySelectorAll("#mcchips .chip").forEach(b=>b.onclick=()=>{mcsel=b.dataset.t;document.querySelectorAll("#mcchips .chip").forEach(x=>x.classList.toggle("on",x===b));mcDraw(+$("tg").value/100)});
+$("up").oninput=()=>mcDraw(+$("tg").value/100);
+function lboDraw(){const L=D.lbo,I=L.inputs,lv=+$("lv").value,cd=+$("cd").value/100;$("lvo").textContent=lv.toFixed(1)+"x";$("cdo").textContent=pc(cd);
+ const debt=lv*I.ebitda_ttm_bn,fees=I.fees_pct*L.ev,eq=L.ev+fees-debt,int=debt*cd,n=I.hold_years;
+ const irr=g=>(((L.ev*(1+g)**n)-debt)/eq)**(1/n)-1,need=((eq*(1+I.irr_hurdle)**n+debt)/L.ev)**(1/n)-1;
+ $("lbotab").innerHTML=`<tr><td>Enterprise value</td><td>$${L.ev.toFixed(0)}bn</td></tr><tr><td>Debt (${lv.toFixed(1)}x EBITDA $${I.ebitda_ttm_bn}bn)</td><td>$${debt.toFixed(0)}bn (${pc(debt/L.ev)} of EV)</td></tr><tr><td>Sponsor equity needed</td><td><b>$${eq.toFixed(0)}bn</b> (${(eq/I.largest_lbo_bn).toFixed(0)}x the largest LBO on record (EA, ~$${I.largest_lbo_bn}bn EV))</td></tr><tr><td>Annual interest</td><td>$${int.toFixed(1)}bn vs TTM FCF $${L.fcf}bn: cover ${(L.fcf/int).toFixed(2)}x</td></tr><tr><td>IRR if FCF grows 10% a year (5y, constant EV/FCF)</td><td>${pc(irr(.1))}</td></tr><tr><td>IRR if FCF grows 25%</td><td>${pc(irr(.25))}</td></tr><tr><td>IRR if FCF grows ${pc(D.results[0].implied_g,0)} (what the price implies)</td><td>${pc(irr(D.results[0].implied_g))}</td></tr><tr><td>FCF growth needed for ${pc(I.irr_hurdle,0)} IRR</td><td><b>${pc(need)}</b> a year for 5 years</td></tr>`;
+ $("lbonote").textContent="Illustrative: leverage markets would fund roughly $"+debt.toFixed(0)+"bn, so the equity cheque is about "+pc(eq/L.ev,0)+" of the price, and the new interest exceeds Tesla's free cash flow. Not a proposal."}
+$("lv").oninput=lboDraw;$("cd").oninput=lboDraw;
+pick("TSLA");
+</script></body></html>
